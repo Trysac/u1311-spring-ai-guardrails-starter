@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added LLM guardrails (PII redaction, length limits, blocked topics, per-user token budget) as auto-configured advisors with a guarded chat client, typed violations with metrics, and an example app on a fake chat model.
 - Initial project structure from the factory utility template.

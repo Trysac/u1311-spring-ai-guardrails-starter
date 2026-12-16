@@ -1,19 +1,29 @@
 # spring-ai-guardrails-starter
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/u1311-spring-ai-guardrails-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u1311-spring-ai-guardrails-starter/actions/workflows/ci.yml)
+Spring Boot starter with LLM guardrails for PII redaction, length limits, blocked topics and a
+per-user token budget, implemented as auto-configured advisors around a chat model. Tests run
+fully offline: every model answer comes from a fake chat model, never a live service.
 
-Spring Boot starter with LLM guardrails for PII, length, blocked topics and per-user budget as Spring AI advisors
+## Features
 
-## Problem
+| Guardrail | Advisor | Behaviour |
+|---|---|---|
+| PII redaction (e-mails, phone numbers, Luhn-checked card numbers) | `PiiRedactionAdvisor` | rewrites the request, never rejects it |
+| Length limits | `LengthLimitAdvisor` | rejects overlong input (`input_too_long`), truncates overlong answers |
+| Blocked topics | `BlockedTopicsAdvisor` | rejects requests mentioning a topic (`blocked_topic`) |
+| Per-user token budget | `TokenBudgetAdvisor` | rejects requests over budget (`budget_exceeded`) |
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Violations produce a typed exception (`GuardrailException`, machine-readable `code`) and a
+metric (`GuardrailMetrics`).
 
 ## Install
 
-Maven coordinates `io.github.trysac:spring-ai-guardrails-starter`. Until it is published to Maven Central, build
-it from a release tag with `mvn install`, then declare:
+Publishing to Maven Central is prepared (POM metadata, sources and javadoc jars, signing) but not
+uploaded yet; until then install locally:
+
+```bash
+mvn install
+```
 
 ```xml
 <dependency>
@@ -23,27 +33,43 @@ it from a release tag with `mvn install`, then declare:
 </dependency>
 ```
 
-Requires Java 21 or newer. No dependencies outside the standard library.
-
 ## Usage
 
 ```java
-import io.github.trysac.spring_ai_guardrails_starter.Text;
-
-// normalize trims surrounding whitespace and lower-cases the text.
-String name = Text.normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   "); // throws BlankInputException ("input is blank")
+ChatModel fakeModel = prompt -> "echo: " + prompt;
+GuardedChatClient client =
+    new GuardedChatClient(
+        fakeModel, GuardrailsAutoConfiguration.createAdvisors(GuardrailsProperties.defaults()));
+String answer = client.call("Email jane.doe@example.com", "user-42");
+// "echo: Email [REDACTED]"
 ```
 
-## Documentation
+`GuardrailsAutoConfiguration.createAdvisors` enables exactly the guardrails configured in
+`GuardrailsProperties`; a disabled guardrail adds no advisor. Each guardrail has its own
+properties record (see the Javadoc) and can also be instantiated directly.
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+## Example app
+
+`io.github.trysac.spring_ai_guardrails_starter.example.ExampleApp` shows PII redaction, a blocked
+topic and an exhausted budget on a fake chat model; run `ExampleApp.main` from your IDE or see
+`ExampleAppTest`.
+
+## How to verify
+
+```bash
+mvn test
+java scripts/Check.java
+```
+
+`mvn test` runs the unit and property tests offline (no network, no live model); `java
+scripts/Check.java` runs every quality gate, including coverage.
+
+## Development
+
+- Java 21, standard library only, no runtime dependencies.
+- Package: `io.github.trysac.spring_ai_guardrails_starter`.
+- See `docs/ARCHITECTURE.md` for the design and the documented deviations.
 
 ## License
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+MIT
