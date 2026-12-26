@@ -37,7 +37,7 @@ OSV-Scanner over `pom.xml`. It stops at the first failure.
 
 - Java 21 (`maven.compiler.release`), formatted with google-java-format, clean under javac
   `-Xlint:all` and Error Prone.
-- Standard library only unless an ADR in `docs/decisions/` justifies a dependency.
+- No dependency beyond Spring Boot, Spring AI and optional Micrometer unless an ADR in `docs/decisions/` justifies a dependency.
 - Every public class and member has a Javadoc comment; invalid input throws a documented
   `IllegalArgumentException` subclass, never returns null or a sentinel value.
 - Write the failing test first; tests use every literal of the acceptance items verbatim, and

@@ -2,10 +2,10 @@
 
 ## Threat model
 
-`io.github.trysac:spring-ai-guardrails-starter` is a pure library without I/O. The main risks are:
+`io.github.trysac:spring-ai-guardrails-starter` does no I/O of its own. The main risks are:
 
-- **Supply chain**: a compromised dependency, Maven plugin or CI action. Mitigation: standard
-  library only, every plugin and dependency pinned to an exact version in `pom.xml`, OSV-Scanner
+- **Supply chain**: a compromised dependency, Maven plugin or CI action. Mitigation: only
+  Spring Boot and Spring AI as dependencies, every plugin and dependency pinned to an exact version in `pom.xml`, OSV-Scanner
   over every artifact Maven resolves and over `pom.xml` in the gates, Dependabot weekly updates,
   actions pinned by commit SHA, minimal workflow permissions.
 - **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
@@ -16,6 +16,10 @@
 - **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
   explicit, documented exceptions; never deserialize untrusted bytes with `ObjectInputStream`;
   never start a shell with untrusted data.
+
+- **What it does not protect from**: it lowers the personal data sent to a model and the cost of a
+  user. It is not a defence against prompt injection, and it does not see retrieved documents or tool
+  results. The `userId` must come from the authenticated session, never from the request body.
 
 ## Publishing
 

@@ -17,6 +17,14 @@ java scripts/Check.java   # every gate, as CI and the factory run it
 - Each bug fix starts with a failing test that reproduces it.
 - Tests are deterministic: no network, no wall clock, no dependence on test order.
 
+## Checked by hand (2026-12-26)
+
+A separate Spring Boot 4.2.1 application with `spring-ai-starter-model-openai` 2.1.1 and this starter,
+against a local server that speaks the OpenAI protocol. The server only received redacted texts; a
+blocked topic and a spent budget answered 422 without reaching it; the stream was cut at the
+configured length, and `/actuator/metrics/guardrails.violations` counted the four events. No real
+model was called.
+
 ## Tiers
 
 - Local tier (every gate run, coverage measured here): unit and property tests, plus conformance

@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "name": "guardrails.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to add the guardrails to the ChatClient.Builder.",
+      "defaultValue": true
+    }
+  ]
+}

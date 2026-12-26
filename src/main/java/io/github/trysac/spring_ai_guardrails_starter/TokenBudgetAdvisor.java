@@ -1,11 +1,15 @@
 package io.github.trysac.spring_ai_guardrails_starter;
 
+import java.time.Duration;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Guardrail that enforces a per-user token budget. Tokens are estimated as a quarter of the
- * character count, rounded up; the input estimate is checked before the model is called and the
- * combined input and output estimate is recorded afterwards.
+ * character count, rounded up; the input is recorded before the model is called, so simultaneous
+ * requests cannot spend the same tokens, and the output as it arrives.
  */
 public final class TokenBudgetAdvisor implements Advisor {
 
@@ -21,8 +25,23 @@ public final class TokenBudgetAdvisor implements Advisor {
    *
    * @param enabled whether the guardrail is enabled
    * @param budgetTokens the per-user token budget
+   * @param period how long the budget lasts, counted from the first request of the user; zero for
+   *     ever. The in-memory store applies it
    */
-  public record Properties(boolean enabled, long budgetTokens) {
+  public record Properties(
+      @DefaultValue("false") boolean enabled,
+      @DefaultValue("10000") long budgetTokens,
+      @DefaultValue("1d") Duration period) {
+
+    /**
+     * Creates a budget that lasts for ever.
+     *
+     * @param enabled whether the guardrail is enabled
+     * @param budgetTokens the per-user token budget
+     */
+    public Properties(boolean enabled, long budgetTokens) {
+      this(enabled, budgetTokens, Duration.ZERO);
+    }
 
     /**
      * Returns the default configuration: enabled with a budget of 10 000 tokens per user.
@@ -34,7 +53,9 @@ public final class TokenBudgetAdvisor implements Advisor {
     }
 
     /** Validates the settings and fills defaults. */
+    @ConstructorBinding
     public Properties {
+      Objects.requireNonNull(period, "period");
       if (budgetTokens <= 0L) {
         throw new IllegalArgumentException("budgetTokens must be positive");
       }
@@ -77,21 +98,34 @@ public final class TokenBudgetAdvisor implements Advisor {
     Objects.requireNonNull(request, "request");
     Objects.requireNonNull(chain, "chain");
     long inputTokens = estimateTokens(request.userText());
-    long used = budgetStore.used(request.userId());
-    if (used + inputTokens > properties.budgetTokens()) {
+    if (!budgetStore.tryAdd(request.userId(), inputTokens, properties.budgetTokens())) {
       metrics.recordViolation(NAME, "budget_exceeded");
       throw new GuardrailException(
           NAME,
           "budget_exceeded",
           "request would need "
-              + (used + inputTokens)
+              + (budgetStore.used(request.userId()) + inputTokens)
               + " tokens, exceeding the per-user budget of "
               + properties.budgetTokens()
               + " tokens");
     }
     String output = chain.next(request);
-    budgetStore.add(request.userId(), inputTokens + estimateTokens(output));
+    budgetStore.add(request.userId(), estimateTokens(output));
     return output;
+  }
+
+  @Override
+  public AnswerFilter answerFilter(AdvisedRequest request) {
+    AtomicLong characters = new AtomicLong();
+    return piece -> {
+      long before = characters.getAndAdd(piece.length());
+      budgetStore.add(request.userId(), tokens(before + piece.length()) - tokens(before));
+      return piece;
+    };
+  }
+
+  private static long tokens(long characters) {
+    return (characters + 3L) / 4L;
   }
 
   /**
@@ -103,6 +137,6 @@ public final class TokenBudgetAdvisor implements Advisor {
    */
   public static long estimateTokens(String text) {
     Objects.requireNonNull(text, "text");
-    return (text.length() + 3L) / 4L;
+    return tokens(text.length());
   }
 }

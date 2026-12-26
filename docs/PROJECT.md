@@ -2,7 +2,7 @@
 
 ## Objective
 
-Spring Boot starter with LLM guardrails for PII, length, blocked topics and per-user budget as Spring AI advisors
+Spring Boot starter that adds guardrails to every Spring AI ChatClient: PII redaction, length limits, blocked topics and a token budget per user, for calls and streams.
 
 ## Scope
 
@@ -14,6 +14,7 @@ Spring Boot starter with LLM guardrails for PII, length, blocked topics and per-
 | Date | Event |
 |---|---|
 | 2026 | Repository created from the factory utility template. |
+| 2026-12-26 | Made a real Spring Boot starter ([ADR 0003](decisions/0003-real-spring-boot-starter.md)). |
 
 ## Effort metrics
 

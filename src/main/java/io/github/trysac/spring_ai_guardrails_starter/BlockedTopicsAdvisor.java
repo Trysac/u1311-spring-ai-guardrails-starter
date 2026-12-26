@@ -3,6 +3,7 @@ package io.github.trysac.spring_ai_guardrails_starter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Guardrail that rejects requests mentioning a blocked topic. Topics are matched case-insensitively
@@ -25,7 +26,8 @@ public final class BlockedTopicsAdvisor implements Advisor {
    * @param enabled whether the guardrail is enabled
    * @param topics the blocked topics, matched case-insensitively as substrings
    */
-  public record Properties(boolean enabled, List<String> topics) {
+  public record Properties(
+      @DefaultValue("true") boolean enabled, @DefaultValue List<String> topics) {
 
     /**
      * Returns the default configuration: enabled with no blocked topics.

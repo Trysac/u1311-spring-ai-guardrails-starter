@@ -12,7 +12,7 @@
   <packaging>jar</packaging>
 
   <name>spring-ai-guardrails-starter</name>
-  <description>Spring Boot starter with LLM guardrails for PII, length, blocked topics and per-user budget as Spring AI advisors</description>
+  <description>Spring Boot starter that adds guardrails to every Spring AI ChatClient: PII redaction, length limits, blocked topics and a token budget per user, for calls and streams.</description>
   <url>https://github.com/Trysac/u1311-spring-ai-guardrails-starter</url>
   <licenses>
     <license>
@@ -38,6 +38,8 @@
     <!-- CI-only conformance tier: tests tagged @Tag("conformance") are excluded unless scripts/Check.java runs
          with FABRICA_CI=1, which replaces this value. -->
     <fabrica.excludedGroups>conformance</fabrica.excludedGroups>
+    <spring-ai.version>2.1.1</spring-ai.version>
+    <spring-boot.version>4.2.1</spring-boot.version>
     <errorprone.version>2.36.0</errorprone.version>
     <google-java-format.version>1.24.0</google-java-format.version>
   </properties>
@@ -51,10 +53,52 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-bom</artifactId>
+        <version>${spring-ai.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
   <dependencies>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-client-chat</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-chat-client</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-autoconfigure-model-tool</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-core</artifactId>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -100,6 +144,12 @@
               <groupId>com.google.errorprone</groupId>
               <artifactId>error_prone_core</artifactId>
               <version>${errorprone.version}</version>
+            </path>
+            <path>
+              <!-- Writes the metadata that lets an editor complete the properties. -->
+              <groupId>org.springframework.boot</groupId>
+              <artifactId>spring-boot-configuration-processor</artifactId>
+              <version>${spring-boot.version}</version>
             </path>
           </annotationProcessorPaths>
         </configuration>

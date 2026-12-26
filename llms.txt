@@ -1,7 +1,7 @@
 # spring-ai-guardrails-starter
 
-> Spring Boot starter with LLM guardrails for PII, length, blocked topics and per-user budget as Spring AI advisors Maven artifact `io.github.trysac:spring-ai-guardrails-starter`, Java package
-> `io.github.trysac.spring_ai_guardrails_starter`, MIT licensed, Java >= 21, standard library only.
+> Spring Boot starter that adds guardrails to every Spring AI ChatClient: PII redaction, length limits, blocked topics and a token budget per user, for calls and streams. Maven artifact `io.github.trysac:spring-ai-guardrails-starter`, Java package
+> `io.github.trysac.spring_ai_guardrails_starter`, MIT licensed, Java >= 21, Spring Boot 4, Spring AI 2.
 
 ## Docs
 

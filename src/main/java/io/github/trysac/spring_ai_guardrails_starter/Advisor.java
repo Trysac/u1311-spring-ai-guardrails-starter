@@ -2,8 +2,8 @@ package io.github.trysac.spring_ai_guardrails_starter;
 
 /**
  * A guardrail advisor: it may rewrite the request, reject it with a {@link GuardrailException} or
- * call the rest of the chain. The shape mirrors Spring AI's advisor chain so a Spring AI adapter is
- * a thin mapping.
+ * call the rest of the chain. {@link GuardrailsChatAdvisor} runs it inside Spring AI; declare a
+ * bean of this type to add your own.
  */
 public interface Advisor {
 
@@ -26,4 +26,15 @@ public interface Advisor {
    * @throws NullPointerException when {@code request} or {@code chain} is null
    */
   String advise(AdvisedRequest request, AdvisorChain chain);
+
+  /**
+   * Creates the filter of one streamed answer. In a stream, {@link #advise} runs first with an
+   * empty answer, so a guardrail that changes or counts answers must do it here too.
+   *
+   * @param request the request being answered
+   * @return the filter; by default, one that changes nothing
+   */
+  default AnswerFilter answerFilter(AdvisedRequest request) {
+    return piece -> piece;
+  }
 }

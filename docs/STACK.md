@@ -8,6 +8,7 @@
 | Maven | The standard Java build; every plugin pinned to an exact version in `pom.xml`. |
 | google-java-format (Spotless) | One canonical layout, no options to argue about; Spotless runs it from Maven. |
 | javac `-Xlint:all` + Error Prone | Compiler warnings and Error Prone's bug patterns, both as errors; doclint on the public API. |
+| Spring Boot 4.2 + Spring AI 2.1 | What the starter plugs into. |
 | JUnit 5 + jqwik | Example-based and property-based tests on the JUnit Platform. |
 | JaCoCo | Line coverage of the library; the gate reads its CSV report. |
 | Semgrep CE + OSV-Scanner | The factory's own rules; OSV advisories over Maven's resolved artifacts and over `pom.xml`. |

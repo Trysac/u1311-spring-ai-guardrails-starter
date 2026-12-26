@@ -1,6 +1,6 @@
 # Framework-neutral guardrail advisor SPI
 
-Status: accepted (generated, pending human review)
+Status: superseded by [0003](0003-real-spring-boot-starter.md)
 
 ## Context
 

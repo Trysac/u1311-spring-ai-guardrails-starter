@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Guardrail that redacts personally identifiable information (e-mail addresses, phone numbers and
@@ -36,11 +37,11 @@ public final class PiiRedactionAdvisor implements Advisor {
    * @param replacement the text every detection is replaced with
    */
   public record Properties(
-      boolean enabled,
-      boolean emails,
-      boolean phoneNumbers,
-      boolean cardNumbers,
-      String replacement) {
+      @DefaultValue("true") boolean enabled,
+      @DefaultValue("true") boolean emails,
+      @DefaultValue("true") boolean phoneNumbers,
+      @DefaultValue("true") boolean cardNumbers,
+      @DefaultValue("[REDACTED]") String replacement) {
 
     /**
      * Returns the default configuration: every detector enabled, replacement "[REDACTED]".
@@ -92,7 +93,7 @@ public final class PiiRedactionAdvisor implements Advisor {
     Objects.requireNonNull(chain, "chain");
     String text = request.userText();
     if (properties.emails()) {
-      text = EMAIL.matcher(text).replaceAll(properties.replacement());
+      text = EMAIL.matcher(text).replaceAll(Matcher.quoteReplacement(properties.replacement()));
     }
     if (properties.cardNumbers()) {
       text = redactMatches(text, CARD, this::isCardNumber);

@@ -1,6 +1,8 @@
 package io.github.trysac.spring_ai_guardrails_starter;
 
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /** Guardrail that rejects input above the configured limit and truncates overlong model answers. */
 public final class LengthLimitAdvisor implements Advisor {
@@ -18,7 +20,10 @@ public final class LengthLimitAdvisor implements Advisor {
    * @param maxInputChars the maximum length of the user text
    * @param maxOutputChars the maximum length of the model answer, longer answers are truncated
    */
-  public record Properties(boolean enabled, int maxInputChars, int maxOutputChars) {
+  public record Properties(
+      @DefaultValue("true") boolean enabled,
+      @DefaultValue("8000") int maxInputChars,
+      @DefaultValue("4000") int maxOutputChars) {
 
     /**
      * Returns the default configuration: enabled with 8000 input and 4000 output characters.
@@ -79,8 +84,25 @@ public final class LengthLimitAdvisor implements Advisor {
               + properties.maxInputChars());
     }
     String output = chain.next(request);
-    return output.length() > properties.maxOutputChars()
-        ? output.substring(0, properties.maxOutputChars())
-        : output;
+    return truncate(output, properties.maxOutputChars());
+  }
+
+  @Override
+  public AnswerFilter answerFilter(AdvisedRequest request) {
+    AtomicInteger left = new AtomicInteger(properties.maxOutputChars());
+    return piece -> {
+      String text = truncate(piece, left.get());
+      left.set(text.length() < piece.length() ? 0 : left.get() - text.length());
+      return text;
+    };
+  }
+
+  /** Cuts a text without splitting a character that takes two {@code char}s, such as an emoji. */
+  private static String truncate(String text, int limit) {
+    if (text.length() <= limit) {
+      return text;
+    }
+    boolean splits = limit > 0 && Character.isHighSurrogate(text.charAt(limit - 1));
+    return text.substring(0, splits ? limit - 1 : limit);
   }
 }
