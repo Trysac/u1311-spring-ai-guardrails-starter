@@ -6,7 +6,7 @@
 
 - **Supply chain**: a compromised dependency, Maven plugin or CI action. Mitigation: only
   Spring Boot and Spring AI as dependencies, every plugin and dependency pinned to an exact version in `pom.xml`, OSV-Scanner
-  over every artifact Maven resolves and over `pom.xml` in the gates, Dependabot weekly updates,
+  over every artifact Maven resolves and over `pom.xml` in the gates,
   actions pinned by commit SHA, minimal workflow permissions.
 - **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
   and in CI; `.env` files are git-ignored.
